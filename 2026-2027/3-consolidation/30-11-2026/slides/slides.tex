@@ -157,6 +157,25 @@ u_n = \left\{
   \MVRightArrow{} Ce que ça donne en mémoire (démo).
 \end{frame}
 
+\begin{frame}{Exercice : Suites récurrentes : le retour}
+  On considère la suite $v_n$ définie par récurrence :
+
+  $\left\{ \begin{array}{l}
+    1 \text{ si } n = 0 \\
+    5 - 2 v_{n-1} \text{ sinon}
+    \end{array}
+    \right.$
+
+    \begin{enumerate}
+      \item Écrire une fonction récursive \mintinline{python}{v(n)} qui calcule le $n$-ième terme de la suite $v_n$.
+      \item On exécute l'instruction \mintinline{python}{resultat = v(3)}.
+        \begin{enumerate}
+          \item À la fin de l'exécution de cette instruction, combien d'instances de la fonction \mintinline{python}{v} subsistent en mémoire ?
+            \item Durant l'exécution de cette instruction, combien d'instances, au maximum, coexistent en mémoire ?
+    \end{enumerate}
+    \end{enumerate}
+\end{frame}
+
 \begin{frame}[fragile]{Exercice : Terminera ? Terminera pas ?}
 \begin{minted}{python}
 def mystere(n):
