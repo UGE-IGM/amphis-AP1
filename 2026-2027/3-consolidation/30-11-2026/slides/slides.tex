@@ -1,0 +1,231 @@
+\documentclass[x11names,svgnames]{beamer}
+
+\usetheme{metropolis}
+\setbeamercolor{block title}{fg=LightSkyBlue4}
+\usepackage{fontspec}
+\usepackage[francais]{babel}
+\usepackage[french, frenchkw]{algorithm2e}
+\SetKwFor{Pc}{Pour chaque}{faire}{fin}
+\SetKwProg{Fn}{Fonction}{:}{}
+\usepackage{textcomp}
+\usepackage{minted}
+\usepackage{xspace}
+\usepackage{amsmath}
+\usepackage{mathtools}
+\usepackage{marvosym}
+\usepackage[framemethod=tikz]{mdframed}
+\usepackage{tikz}
+\usetikzlibrary{calc, positioning, arrows, decorations.pathmorphing}
+% https://tex.stackexchange.com/questions/401884/how-do-i-change-hyperlinks-color-only
+\hypersetup{
+  colorlinks,
+  allcolors=.,
+  urlcolor=DarkBlue,
+  pdftitle={AP1 - La récursivité}
+}
+
+
+\author{}
+\date{Lundi 30 novembre 2026}
+
+\title{\includegraphics[width=0.75\textwidth]{img/logo-igm.png} \\ Algorithmique et Programmation 1}
+\institute{L1 Mathématiques - L1 Informatique \\ Semestre 1}
+
+\begin{document}
+
+\maketitle
+
+\begin{frame}{CC1 - Où en est-on ?}
+\begin{itemize}
+\item[] Fac fermée
+\item[=] Copies coincées
+\item[=] Copies non corrigées ($\approx 10~\%$) \pause
+\item[$\Rightarrow$] On boucle ça dans la semaine
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Retour sur les fonctions}
+  \begin{block}{Fonction}
+    \vspace{0pt}
+    En informatique, une fonction est :
+    \begin{itemize}
+    \item Un morceau de programme
+    \item Portant en général \emph{un nom}
+    \item Prenant un ou plusieurs \emph{paramètres} (ou zéro)
+    \item Renvoyant un résultat (la plupart du temps)
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Fonctions}
+    \begin{tikzpicture}
+      % Rectangle pour représenter la fonction
+      \node [draw, rectangle, text width=2cm, minimum height=1.5cm, align=center] (function) at (0,0) {Fonction};
+
+      % Chemin pour représenter l'entrée (paramètres)
+      \draw[-latex] (-5,0) -- (-1.2,0) node[midway, above, label={below: (paramètres)}] {Entrée};
+
+      % Chemin pour représenter la sortie (valeur de retour)
+      \draw[-latex] (1.2,0) -- (5,0) node[midway, above, label= {below: (valeur de retour)}] {Sortie};
+
+      % Flèche d'affichage (zig-zag)
+      % \onslide<2->{\draw [decorate, -latex, decoration={snake, segment length=5mm, amplitude=1mm, post length=1mm}] (0,0.5) -- (0,2.5) node[midway, left] {Affichages};}
+    \end{tikzpicture}
+\end{frame}
+
+\begin{frame}[fragile]{Exercice : fonction mystère}
+\begin{minted}{python}
+def fonction(n):
+  if n == 0:
+    return 0
+  else:
+    return n + fonction(n-1)
+\end{minted}
+
+\pause
+  \begin{block}{Exercice}
+    \vspace{0pt}
+Que vaut :
+\vspace{-0.5em}
+    \begin{itemize}
+      \item \mintinline{python}{fonction(0)} ?
+      \item \mintinline{python}{fonction(1)} ?
+      \item \mintinline{python}{fonction(2)} ?
+      \item \mintinline{python}{fonction(5)} ?
+      \end{itemize}
+\end{block}
+  \begin{alertblock}{Observation}
+    \vspace{0pt}
+\MVRightarrow{} Rien n'empêche une fonction de s'appeler \emph{elle-même} !
+\end{alertblock}
+\end{frame}
+
+\section{La récursivité}
+
+\begin{frame}[fragile]{Exemple : factorielle}
+
+  \begin{block}{En maths}
+    \vspace{0pt}
+    $
+    \left\{\begin{array}{l}
+      0! = 1 \\
+      n! = n \times \alert{(n-1)!}
+      \end{array}\right.
+    $
+    \end{block}
+
+    \pause
+
+    \begin{block}{En info}
+\begin{minted}{python}
+def fact(n):
+    if n == 0:
+        return 1
+    else:
+        return n * fact(n-1)
+\end{minted}
+
+  \end{block}
+
+\end{frame}
+
+\begin{frame}{Exercice : Suites récurrentes}
+
+On considère la suite $u_n$ définie par récurrence :
+\begin{equation*}
+u_n = \left\{
+\begin{array}{l}
+0 \text{ si } n = 0 \\
+5 u_{n-1} + 3 \text{ sinon}
+\end{array}
+\right.
+\end{equation*}
+\begin{enumerate}
+\item Écrire une fonction récursive \mintinline{python}{u(n)} qui calcule le $n$-ième terme de la suite $u_n$.
+\item Comparer avec une fonction itérative qui fait la même chose.
+\end{enumerate}
+
+\end{frame}
+
+\begin{frame}{La récursivité}
+
+  \begin{block}{Fonction récursive}
+    \vspace{0pt}
+    Une fonction qui s'appelle elle-même.
+  \end{block}
+
+  \MVRightArrow{} Ce que ça donne en mémoire (démo).
+\end{frame}
+
+\begin{frame}[fragile]{Exercice : Terminera ? Terminera pas ?}
+\begin{minted}{python}
+def mystere(n):
+        return n + mystere(n-1)
+\end{minted}
+Est-il possible de calculer la valeur de \mintinline{python}{mystere(1)} ?
+\end{frame}
+
+\begin{frame}[fragile]{Cas de base}
+  \begin{block}{Fonction récursive}
+    \vspace{0pt}
+    \MVRightarrow{} Une fonction qui s'appelle elle-même.
+  \end{block}
+
+\begin{minted}{python}
+def fact(n):
+    return n * fact(n-1)
+\end{minted}
+
+  \pause
+
+  \begin{alertblock}{Attention !}
+    \vspace{0pt}
+    Pour qu'elle termine, une fonction récursive doit avoir un ou plusieurs \emph{cas de base}. \newline
+    (comme une boucle \mintinline{python}{while} doit avoir une condition d'arrêt)
+  \end{alertblock}
+
+\end{frame}
+
+\begin{frame}[fragile]{Exercice : Terminera ? Terminera pas ? Le retour}
+\begin{minted}{python}
+def mystere(n):
+    if n == 1:
+        return 1
+    else:
+        return n + mystere(n-2)
+\end{minted}
+Calculer (si c'est possible) la valeur de :
+\begin{itemize}
+\item \mintinline{python}{mystere(1)}
+\item \mintinline{python}{mystere(3)}
+\item \mintinline{python}{mystere(5)}
+\item \mintinline{python}{mystere(2)}
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Appels récursifs}
+
+\begin{minted}{python}
+def fact(n):
+    if n == 0:
+        return 1
+    else:
+        return n * fact(n)
+\end{minted}
+
+  \pause
+
+  \begin{alertblock}{Attention !}
+    \vspace{0pt}
+    Pour qu'elle termine, une fonction récursive doit s'auto-appeler sur des arguments \emph{plus simples}. \newline
+    (comme une boucle \mintinline{python}{while} qui dépend de \mintinline{python}{n} doit modifier \mintinline{python}{n}, sinon elle ne termine pas)
+  \end{alertblock}
+
+\end{frame}
+
+\end{document}
+
+%%% Local Variables:
+%%% TeX-engine: xetex
+%%% TeX-command-extra-options: "-shell-escape"
+%%% End:
